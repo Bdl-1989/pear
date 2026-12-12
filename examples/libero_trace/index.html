@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pear · LIBERO episode trace</title>
+  <link rel="stylesheet" href="/trace.css">
+  <script src="/trace.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="run">
+      <div>
+        <h1>LIBERO episode trace</h1>
+        <p id="task">Waiting for the episode</p>
+      </div>
+      <div class="summary">
+        <span id="status" role="status">Connecting</span>
+        <span id="metadata"></span>
+      </div>
+    </header>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="cameras-title">
+        <div class="panel-header">
+          <h2 id="cameras-title">Camera frames</h2>
+          <label>View <select id="phase">
+            <option value="before">Model input</option>
+            <option value="after">After action</option>
+          </select></label>
+        </div>
+        <p id="camera-empty" class="empty">Waiting for camera frames</p>
+        <div id="cameras" class="cameras" hidden></div>
+      </section>
+      <section class="panel" aria-labelledby="steps-title">
+        <div class="panel-header">
+          <h2 id="steps-title">Model steps</h2>
+          <label class="follow"><input id="follow" type="checkbox" checked> Follow latest</label>
+        </div>
+        <div class="controls">
+          <button id="previous" type="button" aria-label="Previous step" disabled>←</button>
+          <select id="steps" aria-label="Select step" disabled><option>No steps yet</option></select>
+          <button id="next" type="button" aria-label="Next step" disabled>→</button>
+        </div>
+        <div class="details">
+          <details open><summary>Model input</summary><pre id="input">Waiting for the first request</pre></details>
+          <details open><summary>Model output</summary><pre id="output">Waiting for the first response</pre></details>
+          <details open><summary>Simulator result</summary><pre id="result">Waiting for the first action</pre></details>
+        </div>
+      </section>
+    </div>
+  </main>
+  <dialog id="image-dialog">
+    <form method="dialog"><button type="submit">Close</button></form>
+    <img id="expanded" alt="">
+  </dialog>
+</body>
+</html>
