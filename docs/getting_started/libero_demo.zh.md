@@ -80,6 +80,7 @@ curl --noproxy 127.0.0.1 -fsS http://127.0.0.1:18080/v1/models
 ```
 
 接口中的模型 ID 为 `qwen3_8_27b`，可通过返回的 `root` 字段确认当前权重目录。
+服务默认提供 32,768 token 的上下文，可用 `PEAR_MAX_MODEL_LEN` 调整。修改该值后需要重启服务。
 
 ## 5. 启动 MuJoCo 和逐步检查页面
 
@@ -91,6 +92,8 @@ export WORK_DIR=/home/teleop-rw8/Projects/pear-work
 ```
 
 MuJoCo 会打开仿真窗口。默认运行 LIBERO Spatial 的任务 0，让机械臂把黑碗放到盘子上。
+模型使用 PEAR 的连续动作格式，每轮可以同时指定平移、旋转和夹爪动作。平移单位为厘米，旋转单位为弧度。
+夹爪的 `width` 为正时张开，为负时闭合，为零时保持当前位置指令。
 在同一台机器上的浏览器打开 [LIBERO episode trace](http://127.0.0.1:8765/)，选择一轮即可查看：
 
 - 模型输入，包括提示词、机械臂状态、历史动作，以及场景和腕部相机画面。
@@ -103,5 +106,15 @@ MuJoCo 会打开仿真窗口。默认运行 LIBERO Spatial 的任务 0，让机�
 PEAR_LIBERO_TASK_ID=0 PEAR_LIBERO_TURNS=30 PEAR_TRACE_PORT=8765 ./viewer.sh
 ```
 
-默认每次最多运行 12 个模型动作。`Outcome: reached` 表示单个动作到达目标位姿，任务结果由 LIBERO 判定。
+默认每次最多运行 30 个模型动作，关闭思考，每个动作最多生成 512 token。
+只要上下文放得下，模型还会收到最近 4 轮的相机画面和回复。可以用 `PEAR_HISTORY_TURNS` 调整历史轮数，
+用 `PEAR_MAX_ACTION_TOKENS` 调整每步输出上限。需要开启思考时，可以选择档位：
+
+```bash
+PEAR_REASONING_EFFORT=medium ./viewer.sh
+```
+
+思考档位为 `xhigh`、`medium`、`low`、`off`，各档默认输出上限依次为 8,192、4,096、2,048、512 token。
+LIBERO Spatial 的 220 个底层仿真步预算独立于模型动作上限。
+`Outcome: reached` 表示单个动作到达目标位姿，任务结果由 LIBERO 判定。
 任务结束后，保留 MuJoCo 窗口即可继续浏览本次记录。关闭窗口会停止调试页面。

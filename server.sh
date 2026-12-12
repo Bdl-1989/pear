@@ -30,5 +30,6 @@ source "$repo_dir/scripts/gpu_process_variables.sh" "$WORK_DIR/envs/server"
 printf 'Serving checkpoint %s\n' "$checkpoint"
 exec vllm serve "$checkpoint" \
   --served-model-name qwen3_8_27b --host 127.0.0.1 --port 18080 \
-  --max-model-len 4096 --max-num-seqs 1 --gpu-memory-utilization 0.90 \
+  --max-model-len "${PEAR_MAX_MODEL_LEN:-32768}" --max-num-seqs 1 --gpu-memory-utilization 0.90 \
+  --reasoning-parser qwen3 \
   --enforce-eager

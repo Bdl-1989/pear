@@ -27,6 +27,7 @@ class EpisodeTrace:
                 "request": request,
                 "before": before,
             })
+            return len(self.steps)
 
     def update_step(self, status, **details):
         with self.lock:
